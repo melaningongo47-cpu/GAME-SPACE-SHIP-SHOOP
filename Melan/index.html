@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEON STRIKER - Synthwave Space Shooter</title>
+    <!-- Google Fonts: Orbitron (Sci-fi) dan Inter (Standard UI) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Orbitron:wght@400;700;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div id="game-container">
+        <!-- Canvas Utama Game -->
+        <canvas id="game-canvas"></canvas>
+
+        <!-- HUD (Heads-Up Display) saat bermain -->
+        <div id="hud" class="hidden">
+            <div class="hud-top">
+                <div class="hud-left">
+                    <div class="score-container">
+                        <span class="label">SCORE</span>
+                        <span id="score-val" class="neon-text-blue">000000</span>
+                    </div>
+                    <div id="multiplier-container" class="hidden">
+                        <span id="multiplier-val">x1</span>
+                    </div>
+                </div>
+                <div class="hud-right">
+                    <!-- HP Bar -->
+                    <div class="status-bar-container">
+                        <span class="bar-label">HP</span>
+                        <div class="status-bar-outer">
+                            <div id="hp-bar-inner" class="status-bar-inner hp-fill"></div>
+                        </div>
+                    </div>
+                    <!-- Shield Bar -->
+                    <div class="status-bar-container">
+                        <span class="bar-label">SHIELD</span>
+                        <div class="status-bar-outer">
+                            <div id="shield-bar-inner" class="status-bar-inner shield-fill"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Power-up Active Indicator -->
+            <div id="powerup-hud" class="hidden">
+                <span class="label">POWER-UP</span>
+                <span id="powerup-name" class="neon-text-yellow">TRIPLE SHOT</span>
+                <div class="powerup-bar-outer">
+                    <div id="powerup-bar-inner" class="powerup-bar-fill"></div>
+                </div>
+            </div>
+
+            <button id="btn-pause-game" class="hud-btn" aria-label="Pause Game">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M6 4h4v16H6zM14 4h4v16h-4z" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- MENU UTAMA -->
+        <div id="main-menu" class="overlay">
+            <div class="menu-content glassmorphism">
+                <div class="title-logo">
+                    <h1 class="glitch-text" data-text="NEON">NEON</h1>
+                    <h1 class="glitch-text neon-text-pink" data-text="STRIKER">STRIKER</h1>
+                </div>
+                <p class="tagline">Synthwave Space Shooter</p>
+
+                <div class="menu-buttons">
+                    <button id="btn-start" class="btn btn-primary btn-glow">MULAI BERMAIN</button>
+                    <button id="btn-instructions" class="btn btn-secondary">CARA BERMAIN</button>
+                    <button id="btn-leaderboard" class="btn btn-secondary">SKOR TERTINGGI</button>
+                </div>
+
+                <div class="footer-credit">
+                    <p>Dibuat dengan HTML5 & JS</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- OVERLAY CARA BERMAIN -->
+        <div id="instructions-menu" class="overlay hidden">
+            <div class="menu-content glassmorphism">
+                <h2>CARA BERMAIN</h2>
+
+                <div class="instructions-grid">
+                    <div class="instruction-item">
+                        <div class="key-icon">A</div>
+                        <div class="key-icon">D</div>
+                        <span>atau</span>
+                        <div class="key-icon">←</div>
+                        <div class="key-icon">→</div>
+                        <p>Gerakkan Pesawat ke Kiri/Kanan</p>
+                    </div>
+                    <div class="instruction-item">
+                        <div class="key-icon wide">SPACEBAR</div>
+                        <p>Menembak Laser</p>
+                    </div>
+                    <div class="instruction-item">
+                        <div class="key-icon">ESC</div>
+                        <span>atau</span>
+                        <div class="key-icon">P</div>
+                        <p>Pause Game</p>
+                    </div>
+                </div>
+
+                <div class="powerups-guide">
+                    <h3>POWER-UPS</h3>
+                    <div class="powerup-list">
+                        <div class="powerup-item">
+                            <span class="powerup-icon triple">T</span>
+                            <div>
+                                <strong>Triple Shot:</strong> Tembak 3 laser sekaligus.
+                            </div>
+                        </div>
+                        <div class="powerup-item">
+                            <span class="powerup-icon shield">S</span>
+                            <div>
+                                <strong>Shield:</strong> Kebal terhadap serangan musuh.
+                            </div>
+                        </div>
+                        <div class="powerup-item">
+                            <span class="powerup-icon time">W</span>
+                            <div>
+                                <strong>Time Warp:</strong> Memperlambat kecepatan musuh.
+                            </div>
+                        </div>
+                        <div class="powerup-item">
+                            <span class="powerup-icon repair">R</span>
+                            <div>
+                                <strong>Repair:</strong> Memulihkan kesehatan pesawat.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="btn-back-instructions" class="btn btn-secondary">KEMBALI</button>
+            </div>
+        </div>
+
+        <!-- OVERLAY LEADERBOARD -->
+        <div id="leaderboard-menu" class="overlay hidden">
+            <div class="menu-content glassmorphism">
+                <h2>SKOR TERTINGGI</h2>
+                <div class="leaderboard-table-container">
+                    <table id="leaderboard-table">
+                        <thead>
+                            <tr>
+                                <th>Peringkat</th>
+                                <th>Nama</th>
+                                <th>Skor</th>
+                                <th>Tanggal</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboard-body">
+                            <!-- Skor diisi oleh JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                <button id="btn-reset-leaderboard" class="btn btn-danger">HAPUS DATA</button>
+                <button id="btn-back-leaderboard" class="btn btn-secondary">KEMBALI</button>
+            </div>
+        </div>
+
+        <!-- OVERLAY PAUSE -->
+        <div id="pause-menu" class="overlay hidden">
+            <div class="menu-content glassmorphism">
+                <h2 class="neon-text-blue">PERMAINAN DIHENTIKAN</h2>
+                <div class="menu-buttons">
+                    <button id="btn-resume" class="btn btn-primary">LANJUTKAN</button>
+                    <button id="btn-restart-pause" class="btn btn-secondary">ULANGI GAME</button>
+                    <button id="btn-quit-pause" class="btn btn-secondary">MENU UTAMA</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- OVERLAY GAME OVER -->
+        <div id="gameover-menu" class="overlay hidden">
+            <div class="menu-content glassmorphism">
+                <h2 class="neon-text-pink title-large">GAME OVER</h2>
+                <p id="gameover-reason" class="gameover-detail">Pesawat Anda meledak!</p>
+
+                <div class="score-display-panel">
+                    <div class="score-stat">
+                        <span class="stat-label">SKOR ANDA</span>
+                        <span id="final-score" class="stat-val neon-text-cyan">0</span>
+                    </div>
+                    <div class="score-stat">
+                        <span class="stat-label">SKOR TERTINGGI</span>
+                        <span id="best-score" class="stat-val neon-text-purple">0</span>
+                    </div>
+                </div>
+
+                <!-- Simpan Skor Form -->
+                <div id="new-high-score-form" class="hidden">
+                    <h3 class="neon-text-yellow">SKOR TERTINGGI BARU!</h3>
+                    <div class="input-group">
+                        <input type="text" id="player-name-input" placeholder="Nama Anda" maxlength="10">
+                        <button id="btn-submit-score" class="btn btn-accent">SIMPAN</button>
+                    </div>
+                </div>
+
+                <div class="menu-buttons">
+                    <button id="btn-restart-over" class="btn btn-primary btn-glow">MAIN LAGI</button>
+                    <button id="btn-quit-over" class="btn btn-secondary">MENU UTAMA</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Utama Game -->
+    <script src="game.js"></script>
+</body>
+
+</html>
